@@ -45,9 +45,9 @@ const navGroups = [
   },
 ];
 
-function SidebarContent({ pathname, onNavigate }) {
+function SidebarContent({ pathname, admin, initials, logout, onNavigate }) {
   return (
-    <>
+    <div className="stg-sidebar-inner">
       <Link to="/" className="stg-brand" onClick={onNavigate}>
         <span className="stg-brand-mark">
           <IconCalendar size={18} />
@@ -62,27 +62,55 @@ function SidebarContent({ pathname, onNavigate }) {
         </div>
       </Link>
 
-      {navGroups.map((group) => (
-        <div key={group.label}>
-          <div className="stg-nav-section">{group.label}</div>
-          {group.items.map((item) => {
-            const Icon = item.icon;
-            const isActive = pathname === item.to;
-            return (
-              <Link
-                key={item.to}
-                to={item.to}
-                onClick={onNavigate}
-                className={`stg-nav-link ${isActive ? "active" : ""}`}
-              >
-                <Icon size={17} />
-                <span>{item.label}</span>
-              </Link>
-            );
-          })}
+      <nav className="stg-sidebar-nav" aria-label="Main navigation">
+        {navGroups.map((group) => (
+          <div key={group.label} className="stg-nav-group">
+            <div className="stg-nav-section">{group.label}</div>
+            <div className="stg-nav-list">
+              {group.items.map((item) => {
+                const Icon = item.icon;
+                const isActive = pathname === item.to;
+                return (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    onClick={onNavigate}
+                    className={`stg-nav-link ${isActive ? "active" : ""}`}
+                  >
+                    <span className="stg-nav-icon">
+                      <Icon size={18} />
+                    </span>
+                    <span>{item.label}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+      </nav>
+
+      {admin && (
+        <div className="stg-sidebar-footer">
+          <div className="stg-sidebar-user">
+            <span className="stg-avatar">{initials}</span>
+            <div style={{ minWidth: 0 }}>
+              <div className="stg-sidebar-user-name">{admin.name}</div>
+              <div className="stg-sidebar-user-role">Administrator</div>
+            </div>
+          </div>
+          <button
+            type="button"
+            className="stg-sidebar-logout"
+            onClick={() => {
+              if (onNavigate) onNavigate();
+              logout();
+            }}
+          >
+            Log out
+          </button>
         </div>
-      ))}
-    </>
+      )}
+    </div>
   );
 }
 
@@ -100,8 +128,13 @@ export default function AppLayout({ title, subtitle, actions, children }) {
 
   return (
     <div className="stg-shell">
-      <aside className="stg-sidebar d-none d-lg-flex no-print">
-        <SidebarContent pathname={pathname} />
+      <aside className="stg-sidebar no-print">
+        <SidebarContent
+          pathname={pathname}
+          admin={admin}
+          initials={initials}
+          logout={logout}
+        />
       </aside>
 
       <Offcanvas
@@ -110,18 +143,24 @@ export default function AppLayout({ title, subtitle, actions, children }) {
         className="text-bg-dark no-print"
         style={{ width: "260px", backgroundColor: "#0f172a" }}
       >
-        <Offcanvas.Body className="d-flex flex-column p-3">
-          <SidebarContent pathname={pathname} onNavigate={() => setMobileOpen(false)} />
+        <Offcanvas.Body className="p-0 d-flex flex-column" style={{ height: "100%" }}>
+          <SidebarContent
+            pathname={pathname}
+            admin={admin}
+            initials={initials}
+            logout={logout}
+            onNavigate={() => setMobileOpen(false)}
+          />
         </Offcanvas.Body>
       </Offcanvas>
 
       <div className="stg-main">
-        <header className="stg-topbar d-flex justify-content-between align-items-center gap-3 no-print">
-          <div className="d-flex align-items-center gap-2">
+        <header className="stg-topbar no-print">
+          <div className="stg-topbar-left">
             <Button
               variant="light"
               size="sm"
-              className="d-lg-none border"
+              className="stg-mobile-toggle border"
               onClick={() => setMobileOpen(true)}
               aria-label="Open navigation"
             >
@@ -137,11 +176,11 @@ export default function AppLayout({ title, subtitle, actions, children }) {
             </div>
           </div>
 
-          <div className="d-flex align-items-center gap-3">
+          <div className="stg-topbar-right">
             {admin && (
-              <div className="d-flex align-items-center gap-2">
+              <div className="stg-topbar-user">
                 <span className="stg-avatar">{initials}</span>
-                <div className="d-none d-md-block lh-sm">
+                <div className="stg-topbar-user-meta lh-sm">
                   <div className="fw-semibold" style={{ fontSize: "0.85rem" }}>
                     {admin.name}
                   </div>
@@ -152,7 +191,6 @@ export default function AppLayout({ title, subtitle, actions, children }) {
                 <Button
                   variant="outline-secondary"
                   size="sm"
-                  className="ms-2"
                   onClick={logout}
                 >
                   Log out
@@ -164,7 +202,7 @@ export default function AppLayout({ title, subtitle, actions, children }) {
 
         <main className="stg-content">
           {actions && (
-            <div className="d-flex flex-wrap justify-content-end gap-2 mb-3 no-print">
+            <div className="stg-content-actions no-print">
               {actions}
             </div>
           )}

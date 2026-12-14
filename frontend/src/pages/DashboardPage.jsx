@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Row, Col, Card, Button } from "react-bootstrap";
+import { Button } from "react-bootstrap";
 import { Link } from "react-router-dom";
 import apiClient from "../api/apiClient";
 import { useAuth } from "../context/AuthContext";
@@ -101,97 +101,81 @@ export default function DashboardPage() {
       .catch(() => {});
   }, []);
 
+  const heroStats = [
+    { label: "Teachers", value: stats.teachers ?? 0 },
+    { label: "Rooms", value: stats.classrooms ?? 0 },
+    { label: "Subjects", value: stats.subjects ?? 0 },
+  ];
+
   return (
     <AppLayout
       title="Dashboard"
       subtitle="Overview of your academic scheduling workspace"
     >
-      <div className="stg-hero mb-4">
-        <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 position-relative">
-          <div>
-            <div
-              className="text-uppercase fw-semibold mb-1"
-              style={{ fontSize: "0.75rem", letterSpacing: "0.08em", color: "#c7d2fe" }}
-            >
-              Academic Command Center
-            </div>
-            <h3 className="fw-bold mb-1">Welcome back, {admin?.name}</h3>
-            <p className="mb-0" style={{ color: "#e0e7ff", maxWidth: "560px", fontSize: "0.94rem" }}>
+      <section className="stg-hero">
+        <div className="stg-hero-inner">
+          <div className="stg-hero-copy">
+            <div className="stg-hero-eyebrow">Academic Command Center</div>
+            <h3 className="stg-hero-title">Welcome back, {admin?.name}</h3>
+            <p className="stg-hero-desc">
               Configure faculty, rooms, and subjects, then generate a conflict-free weekly timetable with OR-Tools.
             </p>
+            <div className="stg-hero-actions">
+              <Button
+                as={Link}
+                to="/generate"
+                variant="light"
+                className="stg-hero-btn"
+                style={{ color: "#312e81" }}
+              >
+                Generate Timetable
+              </Button>
+              <Button
+                as={Link}
+                to="/timetables"
+                variant="outline-light"
+                className="stg-hero-btn"
+              >
+                View Schedules
+              </Button>
+            </div>
           </div>
-          <div className="d-flex gap-2 flex-wrap">
-            <Button
-              as={Link}
-              to="/generate"
-              variant="light"
-              className="fw-semibold px-3 py-2"
-              style={{ color: "#312e81" }}
-            >
-              Generate Timetable
-            </Button>
-            <Button
-              as={Link}
-              to="/timetables"
-              variant="outline-light"
-              className="fw-semibold px-3 py-2"
-            >
-              View Schedules
-            </Button>
+
+          <div className="stg-hero-stats" aria-label="Workspace summary">
+            {heroStats.map((item) => (
+              <div key={item.label} className="stg-hero-chip">
+                <span className="stg-hero-chip-value">{item.value}</span>
+                <span className="stg-hero-chip-label">{item.label}</span>
+              </div>
+            ))}
           </div>
         </div>
-      </div>
+      </section>
 
-      <Row xs={1} sm={2} xl={4} className="g-3">
+      <section className="stg-module-grid" aria-label="Scheduling modules">
         {modules.map((m) => {
           const Icon = m.icon;
           const count = m.statKey ? stats[m.statKey] : undefined;
           return (
-            <Col key={m.title}>
-              <Card
-                as={Link}
-                to={m.to}
-                className="h-100 text-decoration-none text-dark module-card"
-              >
-                <Card.Body className="p-4 d-flex flex-column justify-content-between">
-                  <div>
-                    <div className="d-flex justify-content-between align-items-start mb-3">
-                      <span
-                        className="stg-icon-badge"
-                        style={{ backgroundColor: m.bg, color: m.color }}
-                      >
-                        <Icon size={21} />
-                      </span>
-                      {count !== undefined && (
-                        <span
-                          className="fw-bold px-2 py-1 rounded-pill"
-                          style={{
-                            fontSize: "0.78rem",
-                            backgroundColor: "#f1f5f9",
-                            color: "#334155",
-                          }}
-                        >
-                          {count}
-                        </span>
-                      )}
-                    </div>
-                    <h6 className="fw-bold mb-1">{m.title}</h6>
-                    <p className="text-muted mb-3" style={{ fontSize: "0.86rem" }}>
-                      {m.text}
-                    </p>
-                  </div>
-                  <div
-                    className="fw-semibold"
-                    style={{ fontSize: "0.83rem", color: "var(--stg-primary)" }}
-                  >
-                    Open module &rarr;
-                  </div>
-                </Card.Body>
-              </Card>
-            </Col>
+            <Link key={m.title} to={m.to} className="module-card">
+              <div className="module-card-header">
+                <span
+                  className="stg-icon-badge"
+                  style={{ backgroundColor: m.bg, color: m.color }}
+                >
+                  <Icon size={22} />
+                </span>
+                {count !== undefined && (
+                  <span className="module-card-count">{count}</span>
+                )}
+              </div>
+              <h6 className="module-card-title">{m.title}</h6>
+              <p className="module-card-desc">{m.text}</p>
+              <div className="module-card-cta">Open module &rarr;</div>
+            </Link>
           );
         })}
-      </Row>
+      </section>
     </AppLayout>
   );
 }
